@@ -217,6 +217,12 @@ error text is never forwarded.
 the encoded ID token or OAuth tokens. Configure custom claims with the webview
 audience in mind.
 
+Claims come from the most recently verified ID token. If a refresh returns a new
+ID token that cannot be checked because the provider's signing keys could not be
+fetched, the session continues on the refreshed access and refresh tokens, the
+new ID token is discarded, and `Claims()` keeps returning the previous claims
+until a later refresh returns one that verifies.
+
 ### Auth events
 
 The service forwards go-pkceflow events to Wails app events verbatim. Listen for
@@ -286,6 +292,13 @@ available for explicit application policy; repeated calls are no-ops. Manual
 and mobile pause reasons compose: `Pause()` remains in effect across automatic
 foreground events until Go code calls `Resume()`, and `Resume()` does not start
 refresh work while the application is still backgrounded.
+
+Pausing, automatically or through `Pause()`, schedules no further refresh but
+does not cancel one already in flight. A provider that rotates refresh tokens
+may already have spent the token that was sent, so the attempt runs until the
+provider answers or the core library's two-minute deadline passes, and its
+result is committed and persisted. A Save and an `oidcauth:token-refreshed` or
+`oidcauth:session-expired` event can therefore still follow a pause.
 
 Service shutdown cancels a pending login/logout and removes the launch-URL and
 mobile lifecycle subscriptions. Callbacks that observe a stopped service

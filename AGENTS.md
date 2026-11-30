@@ -109,6 +109,9 @@ module in the dev `go.work`.
   requires core `v0.9.0-beta.2` or newer.
 - The documented grace, session-expired timing, and logout revocation semantics
   require core `v0.9.0-beta.11` or newer.
+- The documented pause semantics (an in-flight refresh is not cancelled) and
+  claims retention across a signing-key fetch failure require core
+  `v0.9.1-beta.1` or newer.
 - Example app may pin a newer core release than the wrapper module itself.
 - When changing core APIs, update wrapper usage, wrapper docs, and example app
   pins deliberately.
