@@ -1,7 +1,7 @@
 github.com/GyldendalDigital/go-pkceflow v0.9.1-beta.1 h1:3ZBd7p6ZxgI0y7IHQ23DdTqCRgM3GfJN0ImD1P6azTQ=
 github.com/GyldendalDigital/go-pkceflow v0.9.1-beta.1/go.mod h1:l6l1yt2gLRtBEsuuFxE7FOck9zuSQQ8bMF9VYUicFyI=
-github.com/GyldendalDigital/wails-pkceflow v0.9.0-alpha.10 h1:P4MLEIKrl6Xhbo5EpGbywzDAPGm5Br3YdsIT+KqqHKk=
-github.com/GyldendalDigital/wails-pkceflow v0.9.0-alpha.10/go.mod h1:w8v9NYX3nuJInRMevMDMxI+JmHEqvCeRS2S+XKAWDhA=
+github.com/GyldendalDigital/wails-pkceflow v0.9.1-alpha.1 h1:QndQu5oWeZcIkF3V6e87TlnLbdA2tnt3NVM71XmSYOA=
+github.com/GyldendalDigital/wails-pkceflow v0.9.1-alpha.1/go.mod h1:IgWprwI45OX/oaLNciOvMH8w3R7QBy/1UwxaPmE/1qw=
 github.com/adrg/xdg v0.5.3 h1:xRnxJXne7+oWDatRhR1JLnvuccuIeCoBu2rtuLqQB78=
 github.com/adrg/xdg v0.5.3/go.mod h1:nlTsY+NNiCBGCK2tpm09vRqfVzrc2fLmXGpBLF0zlTQ=
 github.com/coder/websocket v1.8.14 h1:9L0p0iKiNOibykf283eHkKUHHrpG7f65OE3BhhO7v9g=
