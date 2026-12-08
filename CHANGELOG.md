@@ -6,6 +6,48 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v0.10.0-alpha.1] - 2026-12-08
+
+### Added
+
+- README section "Asking the user to sign in again", for apps that set the
+  core library's new `RefusalKeepsGrace` policy, and `oidcauth:reauth-required`
+  in the list of forwarded events. Both pass through the wrapper unchanged:
+  `AuthStatus()` returns the core `AuthStatusResult`, which now has
+  `needs_login`.
+- The desktop example shows a sign-in prompt when `needs_login` is true or
+  `oidcauth:reauth-required` arrives. Run it with `PKCEFLOW_KEEP_GRACE=10m` to
+  opt in; its README shows how to trigger the prompt by revoking the session in
+  Keycloak.
+
+### Changed
+
+- Core is pinned to go-pkceflow `v0.10.0-beta.1`. What wrapper consumers see:
+  - `pkceflow.Config` has `RefreshRefusal`. With `RefusalKeepsGrace`, a
+    refused refresh token no longer ends the session while grace remains.
+    `AuthStatus()` reports `needs_login: true`, the lasting signal, and
+    `oidcauth:reauth-required` is emitted as a prompt to read it (normally
+    once; it can repeat after a restart if the app ended before the state was
+    saved). The session stays usable until grace ends, then
+    `oidcauth:session-expired` is emitted. A successful `Login()` clears it.
+    The default, `RefusalEndsSession`, is unchanged.
+  - A refresh whose response was lost, or one interrupted by a restart, no
+    longer ends the session when the provider then refuses the refresh token it
+    may have spent. Grace is kept instead. Before sending a refresh request the
+    service saves the token state with a marker, so each token generation's
+    first refresh writes the store once more. A refresh is not sent when that
+    save fails.
+  - A custom `TokenPersistence` passed as `Options.Store` must store and return
+    every exported `TokenState` field, now including `RefreshInFlight` and
+    `NeedsLogin`. `filestore` already does; `oidctest.CheckStoreRoundTrip`
+    checks a custom store.
+
+### Security
+
+- go-jose is bumped from v4.1.4 to v4.1.9 through the core pin, which picks up
+  GHSA-mgcc-cww5-fp2q, GHSA-vvm8-gf78-28g4 and GHSA-4w3g-jfj2-cw2q. go-jose now
+  rejects RSA keys with a modulus over 4096 bits; see the core changelog.
+
 ## [v0.9.1-alpha.1] - 2026-11-30
 
 ### Added
@@ -36,5 +78,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
     usable, and a scheduled refresh ran late by the time spent asleep.
   - RP-Initiated Logout sends `client_id` alongside `id_token_hint`.
 
-[Unreleased]: https://github.com/GyldendalDigital/wails-pkceflow/compare/v0.9.1-alpha.1...HEAD
+[Unreleased]: https://github.com/GyldendalDigital/wails-pkceflow/compare/v0.10.0-alpha.1...HEAD
+[v0.10.0-alpha.1]: https://github.com/GyldendalDigital/wails-pkceflow/compare/v0.9.1-alpha.1...v0.10.0-alpha.1
 [v0.9.1-alpha.1]: https://github.com/GyldendalDigital/wails-pkceflow/compare/v0.9.0-alpha.10...v0.9.1-alpha.1

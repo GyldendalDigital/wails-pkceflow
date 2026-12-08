@@ -60,7 +60,14 @@ async function refreshStatus() {
     return;
   }
 
-  if (status.valid) {
+  if (status.needs_login) {
+    // Only with RefreshRefusal: RefusalKeepsGrace (PKCEFLOW_KEEP_GRACE in this
+    // demo). The provider refused the refresh token, but the session stays
+    // usable until grace ends: keep the content and ask for a sign-in.
+    setStatus("grace", "Sign in again to stay signed in");
+    await showClaims();
+    toggleAuthed(true, true);
+  } else if (status.valid) {
     setStatus("ok", "Signed in");
     await showClaims();
     toggleAuthed(true);
@@ -81,8 +88,11 @@ function setStatus(kind, text) {
   $("statusText").textContent = text;
 }
 
-function toggleAuthed(authed) {
-  $("loginBtn").hidden = authed;
+// reauth shows the login button next to logout, for a session that is still
+// usable but can no longer be renewed.
+function toggleAuthed(authed, reauth = false) {
+  $("loginBtn").hidden = authed && !reauth;
+  $("loginBtn").textContent = reauth ? "Sign in again" : "Log in";
   $("logoutBtn").hidden = !authed;
   $("loginBtn").disabled = false;
   $("logoutBtn").disabled = false;
@@ -158,9 +168,18 @@ on("oidcauth:token-refreshed", () => {
   notify({ title: "Token refreshed", message: "Access token renewed in the background.", kind: "ok", timeout: 5000 });
 });
 on("oidcauth:session-expired", () => {
-  // Fires as soon as the provider refuses the refresh token, which includes a
-  // deliberate revocation - the grace period no longer defers this.
+  // By default this fires as soon as the provider refuses the refresh token,
+  // which includes a deliberate revocation - the grace period does not defer
+  // it. Under RefusalKeepsGrace it fires when grace runs out instead.
   notify({ title: "Session expired", message: "Refresh token no longer valid. Please log in again.", kind: "err", timeout: 0 });
+  refreshStatus();
+});
+on("oidcauth:reauth-required", () => {
+  // Only under RefusalKeepsGrace: the provider refused the refresh token while
+  // grace remains. Normally emitted once, but it can repeat after a restart if
+  // the app ended before the state was saved; AuthStatus().needs_login is the
+  // lasting signal, so the handler only prompts and re-reads it.
+  notify({ title: "Please sign in again", message: "Your session can no longer be renewed. You can keep working until the grace period ends.", kind: "warn", timeout: 0 });
   refreshStatus();
 });
 on("oidcauth:init-failed", () => {
@@ -168,8 +187,10 @@ on("oidcauth:init-failed", () => {
 });
 
 // Initial render. This is load-bearing, not decorative: oidcauth:session-expired
-// is emitted at most once per refusal and can fire during ServiceStartup, before
-// this script has run and attached listeners, so a frontend that only listens for
-// the event can miss it permanently. AuthStatus() on mount is the authoritative
-// signal; the event is only for reacting promptly while the app is running.
+// and oidcauth:reauth-required are best-effort prompts, normally emitted once,
+// and can fire during ServiceStartup, before this script has run and attached
+// listeners, so a frontend that only listens for the events can miss them
+// permanently.
+// AuthStatus() on mount (can_use_app, needs_login) is the authoritative signal;
+// the events are only for reacting promptly while the app is running.
 refreshStatus();

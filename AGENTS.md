@@ -112,6 +112,9 @@ module in the dev `go.work`.
 - The documented pause semantics (an in-flight refresh is not cancelled) and
   claims retention across a signing-key fetch failure require core
   `v0.9.1-beta.1` or newer.
+- The documented `RefusalKeepsGrace` behavior (`needs_login`,
+  `oidcauth:reauth-required`) and the example's `PKCEFLOW_KEEP_GRACE` switch
+  require core `v0.10.0-beta.1` or newer.
 - Example app may pin a newer core release than the wrapper module itself.
 - When changing core APIs, update wrapper usage, wrapper docs, and example app
   pins deliberately.
