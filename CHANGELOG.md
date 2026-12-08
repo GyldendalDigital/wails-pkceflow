@@ -25,8 +25,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Core is pinned to go-pkceflow `v0.10.0-beta.1`. What wrapper consumers see:
   - `pkceflow.Config` has `RefreshRefusal`. With `RefusalKeepsGrace`, a
     refused refresh token no longer ends the session while grace remains.
-    `AuthStatus()` reports `needs_login: true` and `oidcauth:reauth-required`
-    is emitted once; the session stays usable until grace ends, then
+    `AuthStatus()` reports `needs_login: true`, the lasting signal, and
+    `oidcauth:reauth-required` is emitted as a prompt to read it (normally
+    once; it can repeat after a restart if the app ended before the state was
+    saved). The session stays usable until grace ends, then
     `oidcauth:session-expired` is emitted. A successful `Login()` clears it.
     The default, `RefusalEndsSession`, is unchanged.
   - A refresh whose response was lost, or one interrupted by a restart, no

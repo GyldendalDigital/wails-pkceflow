@@ -239,8 +239,9 @@ them in the frontend or in Go:
 
 `oidcauth:session-expired` needs care. By default it fires as soon as the
 provider refuses the refresh token, which can be during `ServiceStartup` —
-before the webview has run its JavaScript and attached listeners. It is emitted
-at most once per refusal and is never re-emitted on a later launch, so a
+before the webview has run its JavaScript and attached listeners. Delivery is
+best effort: it is emitted at most once per refusal and normally not again on a
+later launch (it can be, if the app ended before the refusal was saved). A
 frontend that only listens for the event can miss it permanently.
 
 **Call `AuthStatus()` when your frontend mounts** and treat
@@ -278,9 +279,12 @@ stays usable (`can_use_app` is true) and the service asks for a new sign-in:
 
 - `AuthStatus()` reports `needs_login: true`. It is persisted, so it survives a
   restart. `needs_login` is only ever true while `can_use_app` is.
-- `oidcauth:reauth-required` is emitted once, when that state is committed. Like
+- `oidcauth:reauth-required` is emitted when that state is committed.
+  Delivery is best effort: it is normally not repeated on a later launch, but
+  it can be if the app ended before the state was saved. Like
   `oidcauth:session-expired`, it can fire before the webview listens, so read
-  `needs_login` when the frontend mounts.
+  `needs_login` when the frontend mounts and treat the event as a prompt to
+  consult it.
 - A successful `Login()` clears it. If the user does not sign in,
   `oidcauth:session-expired` is emitted when grace runs out, also after a
   restart.
