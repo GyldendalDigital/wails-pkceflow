@@ -14,7 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `v3.0.0-beta.30` or earlier to upgrade. The wrapper's Go API and its frontend
   bindings are unchanged.
 - The module now requires Go 1.26, the minimum for Wails v3.0.0 and later.
-  go-pkceflow itself still supports Go 1.25.
+  Build with Go 1.26.10 or 1.27.3 or later for the `crypto/x509` security fix
+  (GO-2026-6809). go-pkceflow itself still supports Go 1.25.
 - Documentation describes Wails v3.1.0 rather than beta.2:
   - Application events are still dispatched without source order, and native
     iOS listeners are still registered asynchronously. The listener-teardown

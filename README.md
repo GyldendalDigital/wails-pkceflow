@@ -17,7 +17,9 @@ required launch-URL events on Android or iOS (Wails itself marks mobile as
 experimental), so end-to-end Wails mobile support is not available on the
 pinned release. This does not limit core `mobileflow` or Wails desktop use.
 
-Wails v3 requires Go 1.26 or newer, and so does this module. The core library
+Wails v3 requires Go 1.26 or newer, and so does this module. Build with Go
+1.26.10 or 1.27.3 or later, which include a `crypto/x509` security fix
+(GO-2026-6809), as the Wails v3.0.0 release notes recommend. The core library
 still supports Go 1.25.
 
 ## Features

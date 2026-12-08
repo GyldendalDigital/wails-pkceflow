@@ -25,7 +25,8 @@ examples/wails-desktop/
 ## Prerequisites
 
 - Docker + Docker Compose
-- Go 1.26+ (required by Wails v3)
+- Go 1.26+ (required by Wails v3); Go 1.26.10 or 1.27.3 or later recommended
+  for the `crypto/x509` security fix (GO-2026-6809)
 - Wails v3 default Linux build deps on Debian/Ubuntu (including Ubuntu 24.04):
   `build-essential`, `pkg-config`, `libgtk-4-dev`, and `libwebkitgtk-6.0-dev`.
   The legacy GTK3 path is still available in Wails v3.1 for older
