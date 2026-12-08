@@ -57,11 +57,14 @@ then adapt the wrapper only as needed.
 ## Wails Integration Rules
 
 - Keep the wrapper aligned with Wails v3 APIs used by the repository.
-- Treat Wails v3 beta as pre-release. Beta.2 declares the desktop API stable,
-  but verify against the pinned version before making API assumptions.
+- Wails v3 is GA (v3.0.0, 2026-10-26) and ships a new minor version weekly.
+  The wrapper pins an exact release (currently v3.1.0); bump it deliberately
+  and verify against the pinned version before making API assumptions. The
+  Wails stability promise covers desktop; Wails marks iOS and Android as
+  experimental.
 - Keep mobile support conservative: the wrapper adapter is implemented and
-  unit-tested, but Wails v3.0.0-beta.2 does not produce the required mobile
-  launch-URL events. Wrapper issue #8 validates that Wails-specific host path;
+  unit-tested, but Wails v3.1.0 does not produce the required mobile
+  launch-URL events (wailsapp/wails#5808 is still open). Wrapper issue #8 validates that Wails-specific host path;
   it does not block core or desktop dogfooding and must not drive core changes.
 - Do not implement upstream Wails changes, pin an unreleased Wails fork, or
   start emulator work for issue #8 without an explicit maintainer request.
@@ -80,10 +83,11 @@ then adapt the wrapper only as needed.
     policy; manual and mobile lifecycle pause reasons compose
   - while the service is active, consumers must not call the core client's
     refresh-loop controls directly
-- Wails beta.2 does not preserve application-event source order and has an
-  upstream listener dispatch/unsubscribe race. Keep wrapper state
-  generation-guarded and do not claim stronger native ordering or teardown
-  guarantees until Wails provides them.
+- Wails v3.1.0 does not preserve application-event source order (each event
+  and each listener runs on its own goroutine) and registers native iOS
+  listeners asynchronously. The beta.2 listener dispatch/unsubscribe race was
+  fixed in v3.0.0. Keep wrapper state generation-guarded and do not claim
+  stronger native ordering guarantees until Wails provides them.
 
 ## Testing
 
@@ -104,6 +108,8 @@ module in the dev `go.work`.
 ## Cross-Repo Dependency Notes
 
 - Wrapper module currently depends on `go-pkceflow`.
+- The wrapper requires Go 1.26, the floor of Wails v3.0.0 and later. Core
+  stays on Go 1.25; do not raise it just for the wrapper.
 - Wrapper restore-error handling requires core `v0.9.0-beta.7` or newer.
 - `Options.HTTPClient` passes through to `pkceflow.WithHTTPClient`, which
   requires core `v0.9.0-beta.2` or newer.

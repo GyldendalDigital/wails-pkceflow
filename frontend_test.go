@@ -167,7 +167,8 @@ func desktopExampleBindingID(t *testing.T, contents []byte, name string) uint32 
 func newFrontendBindings(t *testing.T) *application.Bindings {
 	t.Helper()
 
-	// Wails beta.2 logs binding registration through its global application.
+	// Wails (as of v3.1.0) logs binding registration through its global
+	// application, so bindings.Add panics without one.
 	initializeWailsTestApp.Do(func() {
 		_ = application.New(application.Options{})
 	})

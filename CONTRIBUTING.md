@@ -35,7 +35,7 @@ chore: bump go-pkceflow dependency
 
 ## Development Requirements
 
-- Go 1.25 or later
+- Go 1.26 or later (required by Wails v3)
 - Wails v3 CLI (for building example apps)
 
 ## Running Tests

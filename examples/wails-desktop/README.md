@@ -25,11 +25,12 @@ examples/wails-desktop/
 ## Prerequisites
 
 - Docker + Docker Compose
-- Go 1.25+
+- Go 1.26+ (required by Wails v3)
 - Wails v3 default Linux build deps on Debian/Ubuntu (including Ubuntu 24.04):
   `build-essential`, `pkg-config`, `libgtk-4-dev`, and `libwebkitgtk-6.0-dev`.
-  The legacy GTK3 path remains available through Wails v3.0.x for older
+  The legacy GTK3 path is still available in Wails v3.1 for older
   distributions with `libgtk-3-dev`, `libwebkit2gtk-4.1-dev`, and `-tags gtk3`.
+  Wails has announced it as temporary.
 
 ## 1. Start Keycloak
 
