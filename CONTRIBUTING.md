@@ -35,7 +35,8 @@ chore: bump go-pkceflow dependency
 
 ## Development Requirements
 
-- Go 1.25 or later
+- Go 1.26 or later (required by Wails v3); use Go 1.26.10 or 1.27.3 or later
+  for the `crypto/x509` security fix (GO-2026-6809)
 - Wails v3 CLI (for building example apps)
 
 ## Running Tests

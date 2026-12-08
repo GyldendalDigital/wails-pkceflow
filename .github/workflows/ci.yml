@@ -21,7 +21,8 @@ jobs:
           go-version: stable
 
       # Wails v3 defaults to gtk4/webkitgtk-6.0, while gtk3-only environments
-      # can use the legacy backend throughout Wails v3.0.x with -tags gtk3.
+      # can still use the legacy backend in Wails v3.1 with -tags gtk3 (Wails
+      # has announced it as temporary).
       # Install both stacks and exercise both backends so neither regresses.
       - name: Install Wails v3 Linux dependencies (gtk3 + gtk4)
         run: |

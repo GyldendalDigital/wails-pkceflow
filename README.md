@@ -8,13 +8,19 @@ launch-URL events to the core mobile callback handler.
 
 ## Status
 
-**Pre-1.0 alpha wrapper, tested with Wails v3.0.0-beta.2.** The wrapper API may
-still change. A vanilla Keycloak run has covered login, token exchange, refresh,
-and logout on both Linux and Windows. The macOS auth lifecycle still needs
-manual validation. The wrapper's mobile adapter is
-unit-tested, but Wails beta.2 does not produce the required launch-URL events on
-Android or iOS, so end-to-end Wails mobile support is not available on the
+**Pre-1.0 alpha wrapper, built and tested with Wails v3.1.0.** The wrapper API
+may still change. A manual run against a vanilla Keycloak, on Wails
+v3.0.0-beta.2, has covered login, token exchange, refresh, and logout on both
+Linux and Windows. The macOS auth lifecycle still needs manual validation. The
+wrapper's mobile adapter is unit-tested, but Wails v3.1.0 does not produce the
+required launch-URL events on Android or iOS (Wails itself marks mobile as
+experimental), so end-to-end Wails mobile support is not available on the
 pinned release. This does not limit core `mobileflow` or Wails desktop use.
+
+Wails v3 requires Go 1.26 or newer, and so does this module. Build with Go
+1.26.10 or 1.27.3 or later, which include a `crypto/x509` security fix
+(GO-2026-6809), as the Wails v3.0.0 release notes recommend. The core library
+still supports Go 1.25.
 
 ## Features
 
@@ -25,7 +31,7 @@ pinned release. This does not limit core `mobileflow` or Wails desktop use.
   frontend-safe latched status
 - Event bridge from go-pkceflow auth events (`oidcauth:*`) to Wails application events
 - Mobile event adapter: forwards `ApplicationLaunchedWithUrl` events when the
-  Wails host supplies them; beta.2 does not yet do so on Android or iOS
+  Wails host supplies them; Wails v3.1.0 does not yet do so on Android or iOS
 - Automatic refresh pause/resume from Android and iOS application lifecycle
   events; desktop behavior is unchanged
 - Library-provided frontend service with no raw OAuth token or core-client
@@ -349,14 +355,15 @@ Service shutdown cancels a pending login/logout and removes the launch-URL and
 mobile lifecycle subscriptions. Callbacks that observe a stopped service
 generation are ignored.
 
-Wails beta.2 does not preserve source order when dispatching application events:
-it starts independent goroutines for events and listeners. The wrapper
+Wails v3.1.0 does not preserve source order when dispatching application
+events: it starts independent goroutines for events and listeners. The wrapper
 serializes refresh transitions but cannot reconstruct pause/resume order after
-Wails has discarded it. Beta.2 also registers native iOS listeners
+Wails has discarded it. Wails also registers native iOS listeners
 asynchronously, so it can miss an initial background event in a narrow startup
-window, and its listener teardown does not snapshot listeners before concurrent
-unsubscribe. Wrapper state remains generation-guarded; complete ordering and
-native dispatch/teardown race guarantees require upstream Wails changes.
+window. The listener-teardown race of earlier betas is fixed: dispatch now
+copies the listener list before calling it. Wrapper state remains
+generation-guarded; complete ordering guarantees require upstream Wails
+changes.
 
 The active core flow exists only in process memory. A cold-launch URL can prove
 that the host delivered an event, but it cannot resume a login or logout whose
@@ -364,10 +371,12 @@ process was killed; the application must start that flow again.
 
 The wrapper subscription and forwarding behavior is implemented and
 unit-tested, and core `mobileflow` validates callbacks once delivered. The
-missing step is native OS-to-Wails event production: Wails beta.2 does not yet
-include the proposed mobile deep-link delivery and Android warm-start changes
-([wailsapp/wails#5808](https://github.com/wailsapp/wails/pull/5808),
-[wailsapp/wails#5727](https://github.com/wailsapp/wails/pull/5727)).
+missing step is native OS-to-Wails event production: Wails v3.1.0 does not yet
+include the proposed mobile deep-link delivery
+([wailsapp/wails#5808](https://github.com/wailsapp/wails/pull/5808)). The
+Android warm-start change, which defaults the activity to `singleTask`
+([wailsapp/wails#5727](https://github.com/wailsapp/wails/pull/5727)), shipped
+in Wails v3.0.0.
 
 [Issue #8](https://github.com/GyldendalDigital/wails-pkceflow/issues/8) tracks
 only that Wails mobile host integration and its emulator/device acceptance
@@ -438,7 +447,9 @@ On a provider with reuse detection, the second presentation can also revoke the
 new token the first instance just received.
 
 Wails v3 can enforce a single instance. Use the same identifier you pass to
-`filestore.NewDefault`:
+`filestore.NewDefault`. On Linux, Wails uses it as a D-Bus name, so it must be
+dot-separated elements of letters, digits, `_` and `-`, none empty and none
+starting with a digit, such as `com.example.myapp`:
 
 ```go
 app := application.New(application.Options{

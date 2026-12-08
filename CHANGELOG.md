@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Wails is pinned to `v3.1.0`, up from `v3.0.0-beta.2`. Wails v3 is GA since
+  `v3.0.0`; its release notes fix every published Wails v3 security advisory
+  except GHSA-2p5f-2gx8-mh8m, which is partly fixed, and ask apps on
+  `v3.0.0-beta.30` or earlier to upgrade. The wrapper's Go API and its frontend
+  bindings are unchanged.
+- The module now requires Go 1.26, the minimum for Wails v3.0.0 and later.
+  Build with Go 1.26.10 or 1.27.3 or later for the `crypto/x509` security fix
+  (GO-2026-6809). go-pkceflow itself still supports Go 1.25.
+- Documentation describes Wails v3.1.0 rather than beta.2:
+  - Application events are still dispatched without source order, and native
+    iOS listeners are still registered asynchronously. The listener-teardown
+    race of beta.2 is fixed upstream.
+  - Android and iOS still do not deliver launch URLs as
+    `ApplicationLaunchedWithUrl` (wailsapp/wails#5808), so mobile support stays
+    unavailable end to end (#8). The Android `singleTask` launch-mode change
+    (wailsapp/wails#5727) shipped in Wails v3.0.0.
+  - The GTK3 backend (`-tags gtk3`) is still available in v3.1, but Wails has
+    announced it as temporary. CI keeps building and testing it.
+  - The single-instance section notes the `UniqueID` rules Wails now enforces
+    on Linux.
+
 ## [v0.10.0-alpha.1] - 2026-12-08
 
 ### Added
