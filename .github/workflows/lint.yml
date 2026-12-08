@@ -21,6 +21,9 @@ jobs:
           go-version: stable
 
       - name: Install Wails v3 Linux dependencies (GTK4)
+        # Normally under a minute. An apt mirror can hang; without a limit
+        # the job waits for GitHub's 6 h default, so fail fast and re-run.
+        timeout-minutes: 10
         run: |
           sudo apt-get update
           sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev
