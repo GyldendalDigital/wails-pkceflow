@@ -25,6 +25,11 @@ jobs:
         # the job waits for GitHub's 6 h default, so fail fast and re-run.
         timeout-minutes: 10
         run: |
+          # Some runners list a regional EC2 mirror before archive.ubuntu.com.
+          # When it is slow, apt waits about 30 s on it for every file before
+          # falling back, which turns a 30 s install into hours. Skip it; on
+          # runners that do not use it this matches nothing.
+          sudo sed -i '/\.ec2\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt 2>/dev/null || true
           sudo apt-get update
           sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev
 
