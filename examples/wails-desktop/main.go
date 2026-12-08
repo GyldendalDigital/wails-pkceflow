@@ -45,6 +45,23 @@ func main() {
 		issuer = env
 	}
 
+	config := pkceflow.Config{
+		IssuerURL: issuer,
+		ClientID:  clientID,
+	}
+	// PKCEFLOW_KEEP_GRACE=10m opts in to RefusalKeepsGrace with that grace
+	// period: a refused refresh token asks the user to sign in again (the
+	// oidcauth:reauth-required event and AuthStatus().needs_login) and keeps
+	// the session usable until grace ends, instead of ending it at once.
+	if env := os.Getenv("PKCEFLOW_KEEP_GRACE"); env != "" {
+		grace, err := time.ParseDuration(env)
+		if err != nil || grace <= 0 {
+			log.Fatalf("PKCEFLOW_KEEP_GRACE: want a positive duration such as 10m, got %q", env)
+		}
+		config.GracePeriod = grace
+		config.RefreshRefusal = pkceflow.RefusalKeepsGrace
+	}
+
 	// NewDefault hides the per-platform config-directory resolution.
 	store, err := filestore.NewDefault(appID)
 	if err != nil {
@@ -57,12 +74,9 @@ func main() {
 	}
 
 	authSvc, err := wailspkceflow.New(wailspkceflow.Options{
-		Config: pkceflow.Config{
-			IssuerURL: issuer,
-			ClientID:  clientID,
-		},
-		Flow:  flow,
-		Store: store,
+		Config: config,
+		Flow:   flow,
+		Store:  store,
 		// Always give auth traffic a deadline. http.DefaultClient has none, so a
 		// slow or blackholed token endpoint would block every caller of the token
 		// getter indefinitely - including whatever application code sits on that

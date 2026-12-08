@@ -92,6 +92,32 @@ registration remains unchanged.
 - **Log out** clears the session, runs RP-initiated logout, and shows a toast.
 - Start the app while Keycloak is unavailable to see the initialization-failed
   toast.
+- Revoke the session in the admin console while signed in: open the demo
+  realm's **Sessions** page and choose **Revoke** from the `demo` session's ⋮
+  menu. The demo requests `offline_access`, so Keycloak lists the session as
+  offline. At the next refresh the provider refuses the refresh token, and a
+  **"Session expired"** toast appears at once.
+
+## Asking the user to sign in again
+
+By default a refused refresh token ends the session at once, as above. Run with
+`PKCEFLOW_KEEP_GRACE` set to a grace period to opt in to the core library's
+`RefusalKeepsGrace` policy instead:
+
+```bash
+GOWORK=off PKCEFLOW_KEEP_GRACE=10m go run .
+```
+
+Sign in, then revoke the session as above. At the next refresh:
+
+- A **"Please sign in again"** toast appears (`oidcauth:reauth-required`), the
+  status turns yellow, and a **Sign in again** button appears next to
+  **Log out**. The claims stay on screen.
+- The status comes from `AuthStatus().needs_login`, which survives a restart,
+  so the prompt is back after relaunching the app.
+- Signing in again clears it. Otherwise the session stays usable until the grace
+  period ends, 10 minutes after the last successful sign-in or refresh. Then a
+  **"Session expired"** toast appears.
 
 ## The pre-baked values
 

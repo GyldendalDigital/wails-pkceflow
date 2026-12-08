@@ -204,7 +204,9 @@ token. Grace is asymmetric by design: it covers "the app could not reach the
 provider", and it ends immediately when the provider is reachable and refuses the
 refresh token, so a revoked account stops working at once rather than coasting to
 the end of the grace window. That refusal is persisted, so it also survives a
-restart. See the core library's "Grace Period Semantics" for the full table.
+restart. An app can opt out of this with `RefusalKeepsGrace`; see
+[Asking the user to sign in again](#asking-the-user-to-sign-in-again). See the
+core library's "Grace Period Semantics" for the full table.
 
 `AuthResult` carries a stable `code` (`""` on success, or `cancelled`,
 `flow_in_progress`, `not_initialized`, `not_authenticated`, `session_expired`,
@@ -232,13 +234,14 @@ them in the frontend or in Go:
 - `oidcauth:logged-out`
 - `oidcauth:token-refreshed`
 - `oidcauth:session-expired`
+- `oidcauth:reauth-required` (only under `RefusalKeepsGrace`, below)
 - `oidcauth:init-failed`
 
-`oidcauth:session-expired` needs care. It fires as soon as the provider refuses
-the refresh token, which can be during `ServiceStartup` — before the webview has
-run its JavaScript and attached listeners. It is emitted at most once per
-refusal and is never re-emitted on a later launch, so a frontend that only
-listens for the event can miss it permanently.
+`oidcauth:session-expired` needs care. By default it fires as soon as the
+provider refuses the refresh token, which can be during `ServiceStartup` —
+before the webview has run its JavaScript and attached listeners. It is emitted
+at most once per refusal and is never re-emitted on a later launch, so a
+frontend that only listens for the event can miss it permanently.
 
 **Call `AuthStatus()` when your frontend mounts** and treat
 `can_use_app == false` as the authoritative logged-out signal. Use the event to
@@ -250,6 +253,44 @@ payload is `"persistence_unavailable"`; query `RestoreStatus()` for the latched
 outcome. As with other Wails application events, concurrent asynchronous
 shutdown may race with delivery; it cannot restart refresh work or leave a
 service-owned subscription active.
+
+### Asking the user to sign in again
+
+Some providers end refresh tokens on a fixed schedule, for example a day after
+sign-in. By default the refusal that follows ends the session, so online users
+have to sign in every time a token runs out. Set the core library's
+`RefusalKeepsGrace` policy to keep them working for the rest of the grace period
+instead:
+
+```go
+svc, err := wailspkceflow.New(wailspkceflow.Options{
+	Config: pkceflow.Config{
+		// ...
+		GracePeriod:    30 * 24 * time.Hour,
+		RefreshRefusal: pkceflow.RefusalKeepsGrace,
+	},
+	// ...
+})
+```
+
+When the provider refuses the refresh token while grace remains, the session
+stays usable (`can_use_app` is true) and the service asks for a new sign-in:
+
+- `AuthStatus()` reports `needs_login: true`. It is persisted, so it survives a
+  restart. `needs_login` is only ever true while `can_use_app` is.
+- `oidcauth:reauth-required` is emitted once, when that state is committed. Like
+  `oidcauth:session-expired`, it can fire before the webview listens, so read
+  `needs_login` when the frontend mounts.
+- A successful `Login()` clears it. If the user does not sign in,
+  `oidcauth:session-expired` is emitted when grace runs out, also after a
+  restart.
+
+Show a sign-in prompt while keeping the app's content available. The desktop
+example does this when run with `PKCEFLOW_KEEP_GRACE`. The provider's answer
+cannot tell an expired refresh token from a revoked one, so a revoked user also
+keeps working until grace ends. Opt in only when the app's backend enforces
+access to anything new. See the core library's
+[Keeping grace after a refusal](https://github.com/GyldendalDigital/go-pkceflow#keeping-grace-after-a-refusal).
 
 ### Mobile
 
